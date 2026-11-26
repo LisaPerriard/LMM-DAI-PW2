@@ -1,5 +1,4 @@
-package ch.heigvd;
-import picocli.CommandLine;
+package ch.heigvd.commands;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 

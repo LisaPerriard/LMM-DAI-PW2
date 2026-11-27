@@ -3,6 +3,11 @@ package ch.heigvd;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * The protocol logic for ONE client connection: turns each message received
+ * into the response to send back.
+ * Contains no networks code, just request-response logic.
+ */
 public class Session {
     public enum Command {JOIN, ADD, SUB, MULT, DIV, SQR, SRT, MEM, CNCL, RST, QUIT}
 
@@ -14,17 +19,25 @@ public class Session {
     private int uid = 0; // uid = 0 means client not joined yet.
     private Operations calc = null; // This client's calculator.
 
+    /**
+     * Creates the session of a new connection. The client has not joined yet.
+     *
+     * @param clients the calculators of all connected clients, by UID (shared by all sessions)
+     * @param lastUid the last UID given to a client (shared by all sessions)
+     */
     public Session(ConcurrentHashMap<Integer, Operations> clients, AtomicInteger lastUid) {
         this.clients = clients;
         this.lastUid = lastUid;
     }
 
     /**
-     * Handles a line by parsing the client message and returning the server response
+     * Parses one message from the client, executes it and returns the response.
+     * (as defined in ProtocolSpecification.md)
      *
-     * @param line The line to be handled.
-     * @return The server response.
-     *          (Either TOTAL <x> or ERROR <n> or "BYE")
+     * @param line The line to be handled (message received, without the final newline).
+     * @return The server response :
+     *          {@code UID <uid>}, {@code TOTAL <total>},
+     *  *       {@code ERROR <code> <total>} or {@code BYE}
      */
     public String handle(String line) {
         Command command;

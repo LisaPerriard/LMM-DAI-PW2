@@ -1,12 +1,10 @@
 package ch.heigvd;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-
 import org.junit.jupiter.api.Test;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.junit.jupiter.api.Assertions.*;
 
 
 class SessionTest {
@@ -52,7 +50,28 @@ class SessionTest {
     }
 
 
+ // Operations test
 
+    @Test void successfulAddition() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("TOTAL 17.0", session.handle("1 ADD 17"));
+    }
+
+    @Test void divisionByZeroError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 17");
+        assertEquals("ERROR 1 17.0", session.handle("1 DIV 0"));
+    }
+
+    @Test void quitRemovesClientFromMap() {
+        ConcurrentHashMap<Integer, Operations> clients = new ConcurrentHashMap<>();
+        Session session = new Session(clients, new AtomicInteger(0));
+        session.handle("0 JOIN");
+        assertEquals("BYE", session.handle("1 QUIT"));
+        assertTrue(clients.isEmpty());
+    }
 
 
 }

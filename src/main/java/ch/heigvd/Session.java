@@ -19,9 +19,17 @@ public class Session {
         this.lastUid = lastUid;
     }
 
+    /**
+     * Handles a line by parsing the client message and returning the server response
+     *
+     * @param line The line to be handled.
+     * @return The server response.
+     *          (Either TOTAL <x> or ERROR <n> or "BYE")
+     */
     public String handle(String line) {
         Command command;
         int inputUid;
+        double number;
         String[] lineParts = line.split(" ");
         if (lineParts.length < 2) return error(-1);
         try {
@@ -45,26 +53,35 @@ public class Session {
                 clients.put(this.uid, this.calc);
                 response =  "UID " + uid;
             }
-            case ADD -> {
+            case ADD, SUB, MULT, DIV -> {
+                if (lineParts.length != 3) return error(-1);
+                try {
+                    number = Double.parseDouble(lineParts[2]);
+                } catch (NumberFormatException e) { return error(-1); }
+                if (!Double.isFinite(number)) return error(-1);
+                switch(command) {
+                    case ADD -> calc.add(number);
+                    case SUB -> calc.sub(number);
+                    case MULT -> calc.mult(number);
+                    case DIV -> { if(!calc.div(number)) return error(-1);}
+                }
+                response = total();
             }
-            case SUB -> {
+            case SQR, SRT, CNCL, RST, QUIT -> {
+                if(lineParts.length != 2) return error(-1);
+                switch(command) {
+                    case SQR ->  calc.sqr();
+                    case SRT -> { if(!calc.srt()) return error(-1);}
+                    case CNCL -> calc.cncl();
+                    case RST -> calc.rst();
+                    case QUIT -> { clients.remove(uid); return "BYE"; }
+                }
+                response = total();
             }
-            case MULT -> {
-            }
-            case DIV -> {
-            }
-            case SQR -> {
-            }
-            case SRT -> {
-            }
+
             case MEM -> {
             }
-            case CNCL -> {
-            }
-            case RST -> {
-            }
-            case QUIT -> {
-            }
+
             default -> { response =  error(-1);}
         }
     return response;

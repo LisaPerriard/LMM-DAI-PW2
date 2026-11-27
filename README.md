@@ -1,3 +1,3 @@
 # LMM-DAI-PW2
 
-![Protocol spécification.](ProtocolSpecification.md)
+[Protocol spécification.](ProtocolSpecification.md)

@@ -50,7 +50,7 @@ class SessionTest {
     }
 
 
- // Operations test
+ // Operations test without MEM & REM
 
     @Test void successfulAddition() {
         Session session = newSession();
@@ -96,6 +96,91 @@ class SessionTest {
         session.handle("0 JOIN");
         assertEquals("BYE", session.handle("1 QUIT"));
         assertTrue(clients.isEmpty());
+    }
+
+
+    //Memory tests (MEM / REM)
+
+    @Test
+    void storeAndRecallFromSlot() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 4");
+        session.handle("1 MEM 3");
+        session.handle("1 CNCL");
+        assertEquals("TOTAL 4.0", session.handle("1 ADD REM 3"));
+    }
+
+    @Test
+    void defaultSlotIsZero() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 5");
+        session.handle("1 MEM");
+        assertEquals("TOTAL 25.0", session.handle("1 MULT REM"));
+    }
+
+    @Test
+    void memReplacesOldValue() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 6");
+        session.handle("1 MEM 1");
+        session.handle("1 ADD 1");
+        session.handle("1 MEM 1");
+        assertEquals("TOTAL 0.0", session.handle("1 SUB REM 1"));
+    }
+
+
+    @Test
+    void emptySlotError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 4");
+        assertEquals("ERROR 2 4.0", session.handle("1 DIV REM 3"));
+    }
+
+
+    @Test
+    void slotContainingZeroIsNotEmpty() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 MEM 2");
+        session.handle("1 ADD 9");
+        assertEquals("ERROR 1 9.0", session.handle("1 DIV REM 2"));
+    }
+
+
+    @Test
+    void resetEmptiesMemory() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 ADD 2");
+        session.handle("1 MEM");
+        session.handle("1 RST");
+        assertEquals("ERROR 2 0.0", session.handle("1 ADD REM"));
+    }
+    @Test
+    void negativeSlotError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 MEM -5"));
+    }
+
+
+    @Test
+    void slotNotANumberError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 MEM abc"));
+        assertEquals("ERROR -1 0.0", session.handle("1 ADD REM abc"));
+    }
+    @Test
+    void tooManyPartsAfterSlotError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 MEM 1 2"));
+        assertEquals("ERROR -1 0.0", session.handle("1 ADD REM 1 2"));
     }
 
 

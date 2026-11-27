@@ -37,12 +37,13 @@ public class Session {
      * @param line The line to be handled (message received, without the final newline).
      * @return The server response :
      *          {@code UID <uid>}, {@code TOTAL <total>},
-     *  *       {@code ERROR <code> <total>} or {@code BYE}
+     *          {@code ERROR <code> <total>} or {@code BYE}
      */
     public String handle(String line) {
         Command command;
         int inputUid;
         double number;
+        int slot;
         String[] lineParts = line.split(" ");
         if (lineParts.length < 2) return error(-1);
         try {
@@ -67,17 +68,30 @@ public class Session {
                 response =  "UID " + uid;
             }
             case ADD, SUB, MULT, DIV -> {
-                if (lineParts.length != 3) return error(-1);
-                try {
-                    number = Double.parseDouble(lineParts[2]);
-                } catch (NumberFormatException e) { return error(-1); }
-                if (!Double.isFinite(number)) return error(-1);
-                switch(command) {
+                if(lineParts.length >= 3 && lineParts[2].equals("REM")) {
+                    slot = readSlot(lineParts, 3);
+                    if (slot == -1) return error(-1);
+                    if (calc.getMem(slot) == null) return error(2);
+                    number = calc.getMem(slot);
+                } else {
+                    if (lineParts.length != 3) return error(-1);
+
+                    try {
+                        number = Double.parseDouble(lineParts[2]);
+                    } catch (NumberFormatException e) {
+                        return error(-1);
+                    }
+                    if (!Double.isFinite(number)) return error(-1);
+                }
+                switch (command) {
                     case ADD -> calc.add(number);
                     case SUB -> calc.sub(number);
                     case MULT -> calc.mult(number);
-                    case DIV -> { if(!calc.div(number)) return error(1);}
+                    case DIV -> {
+                        if (!calc.div(number)) return error(1);
+                    }
                 }
+
                 response = total();
             }
             case SQR, SRT, CNCL, RST, QUIT -> {
@@ -93,6 +107,10 @@ public class Session {
             }
 
             case MEM -> {
+                slot = readSlot(lineParts, 2);
+                if(slot == -1) return error(-1);
+                calc.setMem(slot);
+                response = total();
             }
 
             default -> { response =  error(-1);}
@@ -119,6 +137,28 @@ public class Session {
      */
     private String total() {
         return "TOTAL " + calc.getTotal();
+    }
+
+    /**
+     * Reads the optional memory slot written at position {@code index} of the message.
+     * (The slot must be the last part of the message)
+     *
+     * @param lineParts the parts array of the message.
+     * @param index     the position where the slot may be written (must be >= 0).
+     * @return the slot (0 if it is not written), or -1 if the slot is not an integer,
+     *         is negative, or is followed by more parts.
+     */
+    private int readSlot(String[] lineParts, int index) {
+        int slotNumber = 0;
+        if(lineParts.length == index) return 0;
+        if(lineParts.length != index+1) return -1;
+        try {
+            slotNumber = Integer.parseInt(lineParts[index]);
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+        if(slotNumber < 0) return -1;
+        return slotNumber;
     }
 
 }

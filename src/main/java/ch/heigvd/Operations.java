@@ -48,6 +48,13 @@ public class Operations {
     public void setMem(int slot){
         memory.put(slot, total);
     }
+
+    /**
+     * Returns the value stored at the memory slot {@code slot}
+     * @param slot The number of the memory slot.
+     * @return The value at the memory slot {@code slot}.
+     *          Returns null is the slot is empty.
+     */
     public Double getMem(int slot){
         return memory.get(slot);
     }

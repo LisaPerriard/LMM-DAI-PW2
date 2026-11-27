@@ -35,6 +35,7 @@ public class Session {
             return error(-1);
         }
         if (command != Command.JOIN && (this.uid == 0 || inputUid != this.uid)) return error(-2);
+        if (command == Command.JOIN && this.uid != 0) { return error(-2); }
         String response = "";
         switch (command) {
             case JOIN -> {

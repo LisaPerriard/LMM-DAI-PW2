@@ -1,15 +1,12 @@
 package ch.heigvd.commands;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
+import ch.heigvd.ClientHandler;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
+import java.sql.SQLOutput;
 import java.util.concurrent.Callable;
-import java.util.concurrent.Executor;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -27,7 +24,7 @@ public class Server implements Callable<Integer> {
     public Integer call() {
         try (ServerSocket serverSocket = new ServerSocket(port);
              ExecutorService executor = Executors.newFixedThreadPool(threadPoolSize);) {
-
+            System.out.println("[Server] Listening on port "+ port + " with " +  threadPoolSize + " threads.");
             while(!serverSocket.isClosed()){
                 Socket clientSocket = serverSocket.accept();
                 executor.submit(new ClientHandler(clientSocket));
@@ -40,10 +37,5 @@ public class Server implements Callable<Integer> {
         return 0;
     }
 
-
-    public static void main(String[] args){
-        int exitCode = new CommandLine(new Server()).execute(args);
-        System.exit(exitCode);
-    }
 
 }

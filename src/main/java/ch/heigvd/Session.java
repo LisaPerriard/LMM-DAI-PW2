@@ -63,7 +63,7 @@ public class Session {
                     case ADD -> calc.add(number);
                     case SUB -> calc.sub(number);
                     case MULT -> calc.mult(number);
-                    case DIV -> { if(!calc.div(number)) return error(-1);}
+                    case DIV -> { if(!calc.div(number)) return error(1);}
                 }
                 response = total();
             }
@@ -71,7 +71,7 @@ public class Session {
                 if(lineParts.length != 2) return error(-1);
                 switch(command) {
                     case SQR ->  calc.sqr();
-                    case SRT -> { if(!calc.srt()) return error(-1);}
+                    case SRT -> { if(!calc.srt()) return error(3);}
                     case CNCL -> calc.cncl();
                     case RST -> calc.rst();
                     case QUIT -> { clients.remove(uid); return "BYE"; }

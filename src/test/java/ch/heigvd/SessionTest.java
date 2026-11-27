@@ -65,6 +65,31 @@ class SessionTest {
         assertEquals("ERROR 1 17.0", session.handle("1 DIV 0"));
     }
 
+    @Test void negativeSquareRootError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        session.handle("1 SUB 4");
+        assertEquals("ERROR 3 -4.0", session.handle("1 SRT"));
+    }
+
+    @Test void missingNumberError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 ADD"));
+    }
+
+    @Test void extraNumberError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 SQR 3"));
+    }
+
+    @Test void valueNanError() {
+        Session session = newSession();
+        session.handle("0 JOIN");
+        assertEquals("ERROR -1 0.0", session.handle("1 ADD abc"));
+    }
+
     @Test void quitRemovesClientFromMap() {
         ConcurrentHashMap<Integer, Operations> clients = new ConcurrentHashMap<>();
         Session session = new Session(clients, new AtomicInteger(0));

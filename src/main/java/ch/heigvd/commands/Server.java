@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 @Command(name = "server", description = "TCP server")
 public class Server implements Callable<Integer> {
 
-    @Option(names = {"-p", "--port"}, defaultValue = "5000", description = "server TCP port")
+    @Option(names = {"-p", "--port"}, defaultValue = "5000", description = "Server TCP port")
     private int port;
 
     @Option(names = {"-t", "--threads"}, defaultValue = "5", description = "Thread pool size")

@@ -1,14 +1,15 @@
 package ch.heigvd.commands;
+import ch.heigvd.Operations;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 import ch.heigvd.ClientHandler;
 
-import java.net.ServerSocket;
-import java.net.Socket;
-import java.sql.SQLOutput;
+import java.net.*;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 //
 @Command(name = "server", description = "TCP server")
@@ -20,14 +21,20 @@ public class Server implements Callable<Integer> {
     @Option(names = {"-t", "--threads"}, defaultValue = "5", description = "Thread pool size")
     private int threadPoolSize;
 
+
+
     @Override
     public Integer call() {
+        final ConcurrentHashMap<Integer, Operations> clients = new ConcurrentHashMap<>();
+        final AtomicInteger lastUid = new AtomicInteger(0);
+
         try (ServerSocket serverSocket = new ServerSocket(port);
              ExecutorService executor = Executors.newFixedThreadPool(threadPoolSize);) {
             System.out.println("[Server] Listening on port "+ port + " with " +  threadPoolSize + " threads.");
+
             while(!serverSocket.isClosed()){
                 Socket clientSocket = serverSocket.accept();
-                executor.submit(new ClientHandler(clientSocket));
+                executor.submit(new ClientHandler(clientSocket, clients, lastUid));
 
             }
         } catch (Exception e) {

@@ -161,4 +161,14 @@ public class Session {
         return slotNumber;
     }
 
+    /**
+     * Removes this client from connected clients if it had joined.
+     * Called when the connection ends (with or without QUIT).
+     */
+    public void removeClient() {
+        if(uid != 0) {
+            clients.remove(uid);
+        }
+    }
+
 }

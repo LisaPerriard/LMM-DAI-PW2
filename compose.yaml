@@ -1,0 +1,15 @@
+services:
+  server:
+    image: dai_pw2
+    build: .
+    command: ["server"]
+
+  client:
+    image: dai_pw2
+    command: ["client", "--host", "server", "--port", "5000"]
+    stdin_open: true
+    tty: true
+    depends_on:
+      - server
+    profiles:
+      - interactive

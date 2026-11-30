@@ -28,3 +28,47 @@ The Maven lifecycle is run by Docker during the building process.
 
 ---
 
+Run commands:
+
+To run the program, simply download the `compose.yaml` and run the following commands from the folder with the compose file:
+
+````powershell
+docker compose up
+docker compose run --rm client
+````
+
+To run the program without using `compose`, download the image using:
+
+````powershell
+docker pull ghcr.io/cerveau23/dai_pw2:latest
+````
+
+Then create a network:
+
+````powershell
+docker network create dai-network
+````
+
+Launch the server:
+
+````powershell
+docker run -d --rm \
+    --name dai-server \
+    --network dai-network \
+    ghcr.io/cerveau23/dai_pw2:1.0 server
+````
+
+Launch the client:
+
+````powershell
+docker run -it --rm \
+    --network dai-network \
+    ghcr.io/cerveau23/dai_pw2:1.0 client --host dai-server --port 5000
+````
+This command can be repeated in multiple terminals to instantiate multiple clients.
+
+Clean up once you stop the server:
+````powershell
+docker stop dai-server
+docker network rm dai-network
+````

@@ -1,10 +1,10 @@
 services:
   server:
-    image: ghcr.io/cerveau23/dai_pw2:1.0
+    image: ghcr.io/lisaperriard/dai_pw2:latest
     command: ["server"]
 
   client:
-    image: ghcr.io/cerveau23/dai_pw2:1.0
+    image: ghcr.io/lisaperriard/dai_pw2:latest
     command: ["client", "--host", "server", "--port", "5000"]
     stdin_open: true
     tty: true

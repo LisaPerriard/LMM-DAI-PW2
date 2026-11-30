@@ -2,7 +2,7 @@
 
 [Protocol spécification.](ProtocolSpecification.md)
 
-Build commands:
+## Build commands:
 
 Replace all `<user>` in the following instructions with your github username.
 
@@ -28,7 +28,7 @@ The Maven lifecycle is run by Docker during the building process.
 
 ---
 
-Run commands:
+## Run commands:
 
 To run the program, simply download the `compose.yaml` and run the following commands from the folder with the compose file:
 

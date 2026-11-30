@@ -1,11 +1,10 @@
 services:
   server:
-    image: dai_pw2
-    build: .
+    image: ghcr.io/cerveau23/dai_pw2:1.0
     command: ["server"]
 
   client:
-    image: dai_pw2
+    image: ghcr.io/cerveau23/dai_pw2:1.0
     command: ["client", "--host", "server", "--port", "5000"]
     stdin_open: true
     tty: true

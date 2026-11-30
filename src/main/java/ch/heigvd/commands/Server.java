@@ -11,7 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
-//
+
 @Command(name = "server", description = "TCP server")
 public class Server implements Callable<Integer> {
 
@@ -22,7 +22,10 @@ public class Server implements Callable<Integer> {
     private int threadPoolSize;
 
 
-
+    /**
+     * Opens a connection with a client, up to 5 clients at the same time
+     * @return 0 if success, 1 otherwise
+     */
     @Override
     public Integer call() {
         final ConcurrentHashMap<Integer, Operations> clients = new ConcurrentHashMap<>();

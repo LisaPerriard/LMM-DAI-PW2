@@ -24,8 +24,8 @@ and sends this UID with every message.
 - The server listens on **port 5000**.
 
 - Messages are encoded in **UTF-8** and consist of a single line, ending with a newline character `\n`.
-- Keywords are in capital & case-sensitive., with an optional minus sign.
-- Numbers are decimal and written with a dit `.` as decimal separator.
+- Keywords are in capital & case-sensitive.
+- Numbers are decimal and written with a dot `.` as decimal separator, with an optional minus sign.
 - The client speaks first with `0 JOIN`. `0` meaning "new client". 
   - The server then replies with a new UID assigned to the client. Every following message starts with this UID.
   - Every message receives exactly one response.
@@ -56,8 +56,10 @@ The client registers and asks for a UID.
 Successful server response :  `UID <uid>`
     : the client has joined. `uid` is a positive integer, unique among the connected clients. 
     
-Unsuccessful server response : `ERROR -2 <total>`
-    : this client has already joined.
+Unsuccessful server response : 
+- `ERROR -1 <total>` : UID not 0, or too many parts to the message.
+- `ERROR -2 <total>` : this client has already joined.
+
 
 
 ### Add, subtract, multiply, divide
@@ -99,11 +101,12 @@ The client applies an operation with the value stored in a memory slot, instead 
 #### Response :
 
 Successful server response :
-    : - `TOTAL <total>`: the new total.
+    : - `TOTAL <total>`: The new total.
 
 Unsuccessful server response :
-  : - `ERROR 2 <total>`: the slot is empty. The total is unchanged.
-  : - `ERROR 1 <total>`: DIV REM on a slot contains that 0. The total is unchanged.
+  : - `ERROR -1 <total>` : Invalid slot number.
+  : - `ERROR 2 <total>`: The slot is empty. The total is unchanged.
+  : - `ERROR 1 <total>`: DIV REM on a slot that contains 0. The total is unchanged.
 
 ### Square and square root
 
@@ -129,9 +132,9 @@ The client stores the current total in a memory slot. The previous value, if any
 
 #### Request :
 ```sh
-<uid> MEM <slot>
+<uid> MEM [<slot>]
 ```
-- `slot` : The memory slot. A non-negative integer, it is 0 by default.
+- `slot` : The memory slot. A non-negative integer, optional (it is 0 by default).
 
 #### Response :
 

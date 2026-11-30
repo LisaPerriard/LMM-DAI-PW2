@@ -18,6 +18,10 @@ public class Client implements Callable<Integer> {
     @Option(names = {"-p", "--port"}, defaultValue = "5000", description = "server TCP port")
     private int port;
 
+    /**
+     * Creates Socket to connect the client with the server
+     * @return 0 if success, 1 otherwise
+     */
     @Override
     public Integer call() {
         System.out.println("[Client] Connecting to " + host + ":" + port + "...");
@@ -26,7 +30,7 @@ public class Client implements Callable<Integer> {
              BufferedReader in = new BufferedReader(reader);
              Writer writer = new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8);
              BufferedWriter out = new BufferedWriter(writer);
-             Reader systemInReader = new InputStreamReader(System.in, StandardCharsets.UTF_8);
+             Reader systemInReader = new InputStreamReader(System.in, StandardCharsets.UTF_8); // input from the user
              BufferedReader bsir = new BufferedReader(systemInReader)
         ) {
             System.out.println("[Client] Connected to " + host + ":" + port);
@@ -50,7 +54,7 @@ public class Client implements Callable<Integer> {
 
             while (!socket.isClosed()) {
                 System.out.print("> ");
-                String userInput = bsir.readLine();
+                String userInput = bsir.readLine(); // read message from the user
 
                 if (userInput == null) break;
                 userInput = userInput.trim();
@@ -68,7 +72,7 @@ public class Client implements Callable<Integer> {
                     System.out.println("The server closed the connection.");
                     break;
                 }
-                System.out.println(describe(reply));
+                System.out.println(describe(reply)); // display answer from the server
 
                 if (reply.equals("BYE")) break;
             }
